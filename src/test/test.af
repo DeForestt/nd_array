@@ -1,0 +1,39 @@
+.needs <std>
+.needs <test>
+import {describe, it, assertEqual, summary} from "ATest" under test;
+import vector from "Collections/Vector";
+import nd_array from "../mod.af";
+fn main() -> int {
+    test.describe("nd_array", fn () {
+        test.it("stores independent elements and copies dimensions", fn () {
+            vector::<usize> dims = new vector::<usize>();
+            dims.push_back(2); dims.push_back(3);
+            nd_array::<int> a = new nd_array::<int>(dims);
+            dims.set(0, 9).unwrap();
+            test.assertEqual(a.rank(), 2 as usize);
+            test.assertEqual(a.count(), 6 as usize);
+            test.assertEqual(a.dimension(0), 2 as usize);
+            vector::<usize> idx = new vector::<usize>();
+            idx.push_back(0); idx.push_back(0);
+            test.assertEqual(a.get(idx), 0);
+            a.set(idx, 7);
+            idx.set(1, 1).unwrap();
+            test.assertEqual(a.get(idx), 0);
+            a.set(idx, 8);
+            idx.set(0, 1).unwrap();
+            test.assertEqual(a.get(idx), 0);
+            idx.set(0, 0).unwrap();
+            test.assertEqual(a.get(idx), 8);
+            idx.set(1, 0).unwrap();
+            test.assertEqual(a.get(idx), 7);
+        });
+        test.it("supports empty dimensions", fn () {
+            vector::<usize> dims = new vector::<usize>();
+            dims.push_back(3); dims.push_back(0);
+            nd_array::<int> a = new nd_array::<int>(dims);
+            test.assertEqual(a.count(), 0 as usize);
+        });
+    });
+    test.summary();
+    return 0;
+};

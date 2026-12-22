@@ -1,0 +1,69 @@
+.needs <std>
+
+import vector from "Collections/Vector";
+
+types(T)
+class nd_array {
+    local private vector::<usize> shape = vector::<usize>();
+    local private vector::<usize> strides = vector::<usize>();
+    local private vector::<T> data = vector::<T>();
+    private mutable usize total = 0;
+
+    private fn zero() -> T {
+        when (T is primitive) return 0;
+        return 0;
+    };
+
+    private fn index(const vector::<usize> idx) -> usize {
+        assert(idx.count() == my.shape.count(), "nd_array index rank mismatch");
+        mutable usize offset = 0;
+        mutable usize k = 0;
+        while k < idx.count() {
+            assert(idx.get(k).expect("nd_array index") < my.shape.get(k).expect("nd_array shape"), "nd_array index out of bounds");
+            offset = offset + idx.get(k).expect("nd_array index")
+            * my.strides.get(idx.count() - 1 - k).expect("nd_array index");
+            k = k + 1;
+        };
+        return offset;
+    };
+
+    fn init(const vector::<usize> dims) -> Self {
+        const usize rank = dims.count();
+        assert(rank > 0, "nd_array needs at least one dimension");
+        mutable usize k = 0;
+        while k < rank {
+            my.shape.push_back(dims.get(k).expect("nd_array init shape"));
+            k = k + 1;
+        };
+        const usize max_usize = -1 as wrap usize;
+        mutable usize stride = 1;
+        mutable usize i = rank;
+        while i > 0 {
+            i = i - 1;
+            const usize dim = dims.get(i).expect("nd_array init shape");
+            if dim > 0 {
+                assert(stride <= max_usize / dim, "nd_array shape overflows usize");
+            };
+            my.strides.push_back(stride);
+            stride = stride * dim;
+        };
+        my.total = stride;
+        mutable usize n = 0;
+        while n < my.total {
+            my.data.push_back(my.zero());
+            n = n + 1;
+        };
+        return my;
+    };
+    fn rank() -> usize { return my.shape.count(); };
+    fn count() -> usize { return my.total; };
+    fn dimension(const usize axis) -> usize {
+        return my.shape.get(axis).expect("nd_array axis out of bounds");
+    };
+    fn get(const vector::<usize> idx) -> T {
+        return my.data.get(my.index(idx)).expect("nd_array get");
+    };
+    fn set(const vector::<usize> idx, const T value) -> void {
+        my.data.set(my.index(idx), value).unwrap();
+    };
+};

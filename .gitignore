@@ -1,0 +1,12 @@
+# AFlat build output
+/bin/
+/.cache/
+
+# Crash dumps
+core
+core.*
+
+# Local agent configuration and credentials
+/.agents/
+/.codex/
+/.aws/
